@@ -35,13 +35,13 @@ function Board({ token }) {
   const fetchBoardData = async () => {
     try {
       const boardRes = await axios.get(
-        `http://localhost:5000/api/boards/${boardId}`,
+        `${import.meta.env.VITE_API_URL}/api/boards/${boardId}`,
         authHeader
       )
       setBoard(boardRes.data)
 
       const listsRes = await axios.get(
-        `http://localhost:5000/api/lists/board/${boardId}`,
+        `${import.meta.env.VITE_API_URL}/api/lists/board/${boardId}`,
         authHeader
       )
       setLists(listsRes.data)
@@ -49,7 +49,7 @@ function Board({ token }) {
       const cardsMap = {}
       for (const list of listsRes.data) {
         const cardsRes = await axios.get(
-          `http://localhost:5000/api/cards/list/${list._id}`,
+          `${import.meta.env.VITE_API_URL}/api/cards/list/${list._id}`,
           authHeader
         )
         cardsMap[list._id] = cardsRes.data
@@ -65,7 +65,7 @@ function Board({ token }) {
     if (!newListName.trim()) return
     try {
       const res = await axios.post(
-        'http://localhost:5000/api/lists',
+        `${import.meta.env.VITE_API_URL}/api/lists`,
         { name: newListName, board: boardId, order: lists.length },
         authHeader
       )
@@ -91,7 +91,7 @@ function Board({ token }) {
     if (!newName.trim()) return
     try {
       await axios.put(
-        `http://localhost:5000/api/lists/${listId}`,
+        `${import.meta.env.VITE_API_URL}/api/lists/${listId}`,
         { name: newName },
         authHeader
       )
@@ -104,7 +104,7 @@ function Board({ token }) {
   const handleDeleteList = async (listId) => {
     if (!window.confirm('Delete this list and all its cards?')) return
     try {
-      await axios.delete(`http://localhost:5000/api/lists/${listId}`, authHeader)
+      await axios.delete(`${import.meta.env.VITE_API_URL}/api/lists/${listId}`, authHeader)
       setLists(lists.filter((l) => l._id !== listId))
       const updatedCards = { ...cardsByList }
       delete updatedCards[listId]
@@ -119,7 +119,7 @@ function Board({ token }) {
     try {
       const order = cardsByList[listId]?.length || 0
       const res = await axios.post(
-        'http://localhost:5000/api/cards',
+        `${import.meta.env.VITE_API_URL}/api/cards`,
         { title, list: listId, order },
         authHeader
       )
@@ -136,7 +136,7 @@ function Board({ token }) {
     if (!newTitle.trim()) return
     try {
       await axios.put(
-        `http://localhost:5000/api/cards/${cardId}`,
+        `${import.meta.env.VITE_API_URL}/api/cards/${cardId}`,
         { title: newTitle },
         authHeader
       )
@@ -153,7 +153,7 @@ function Board({ token }) {
 
   const handleDeleteCard = async (listId, cardId) => {
     try {
-      await axios.delete(`http://localhost:5000/api/cards/${cardId}`, authHeader)
+      await axios.delete(`${import.meta.env.VITE_API_URL}/api/cards/${cardId}`, authHeader)
       setCardsByList({
         ...cardsByList,
         [listId]: cardsByList[listId].filter((c) => c._id !== cardId),
@@ -184,7 +184,7 @@ function Board({ token }) {
       setCardsByList({ ...cardsByList, [sourceListId]: sourceCards })
       sourceCards.forEach((card, index) => {
         axios.put(
-          `http://localhost:5000/api/cards/${card._id}`,
+          `${import.meta.env.VITE_API_URL}/api/cards/${card._id}`,
           { order: index },
           authHeader
         )
@@ -201,13 +201,13 @@ function Board({ token }) {
       })
 
       await axios.put(
-        `http://localhost:5000/api/cards/${draggableId}`,
+        `${import.meta.env.VITE_API_URL}/api/cards/${draggableId}`,
         { list: destListId, order: destination.index },
         authHeader
       )
       sourceCards.forEach((card, index) => {
         axios.put(
-          `http://localhost:5000/api/cards/${card._id}`,
+          `${import.meta.env.VITE_API_URL}/api/cards/${card._id}`,
           { order: index },
           authHeader
         )
@@ -215,7 +215,7 @@ function Board({ token }) {
       destCards.forEach((card, index) => {
         if (card._id !== draggableId) {
           axios.put(
-            `http://localhost:5000/api/cards/${card._id}`,
+            `${import.meta.env.VITE_API_URL}/api/cards/${card._id}`,
             { order: index },
             authHeader
           )

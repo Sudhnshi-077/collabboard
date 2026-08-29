@@ -19,7 +19,7 @@ function Dashboard({ token, setToken }) {
 
   const fetchBoards = async () => {
     try {
-      const res = await axios.get('http://localhost:5000/api/boards', authHeader)
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/boards`, authHeader)
       setBoards(res.data)
     } catch (err) {
       console.error('Failed to fetch boards', err)
@@ -33,7 +33,7 @@ function Dashboard({ token, setToken }) {
     if (!newBoardName.trim()) return
     try {
       const res = await axios.post(
-        'http://localhost:5000/api/boards',
+        `${import.meta.env.VITE_API_URL}/api/boards`,
         { name: newBoardName },
         authHeader
       )
@@ -56,7 +56,7 @@ function Dashboard({ token, setToken }) {
       try {
         // Note: your Board model doesn't have a PUT route yet — see note below
         await axios.put(
-          `http://localhost:5000/api/boards/${boardId}`,
+          `${import.meta.env.VITE_API_URL}/api/boards/${boardId}`,
           { name: boardNameDraft },
           authHeader
         )
@@ -74,7 +74,7 @@ function Dashboard({ token, setToken }) {
     e.stopPropagation()
     if (!window.confirm('Delete this board and everything in it?')) return
     try {
-      await axios.delete(`http://localhost:5000/api/boards/${boardId}`, authHeader)
+      await axios.delete(`${import.meta.env.VITE_API_URL}/api/boards/${boardId}`, authHeader)
       setBoards(boards.filter((b) => b._id !== boardId))
     } catch (err) {
       console.error('Failed to delete board', err)

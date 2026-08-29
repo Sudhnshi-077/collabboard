@@ -8,6 +8,7 @@ function Login({ setToken }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [successMessage, setSuccessMessage] = useState('')
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
@@ -15,16 +16,25 @@ function Login({ setToken }) {
     setError('')
 
     try {
-      const endpoint = isLogin ? '/login' : '/signup'
-      const body = isLogin
-        ? { username, password }
-        : { username, email, password }
-
-      const res = await axios.post(`http://localhost:5000/api/auth${endpoint}`, body)
-
-      localStorage.setItem('token', res.data.token)
-      setToken(res.data.token)
-      navigate('/')
+      if (isLogin) {
+        const res = await axios.post(
+          `${import.meta.env.VITE_API_URL}/api/auth/login`,
+          { username, password }
+        )
+        localStorage.setItem('token', res.data.token)
+        setToken(res.data.token)
+        navigate('/')
+      } else {
+        await axios.post(
+          `${import.meta.env.VITE_API_URL}/api/auth/signup`,
+          { username, email, password }
+        )
+        setSuccessMessage('Account created! Please log in.')
+        setIsLogin(true)
+        setUsername('')
+        setEmail('')
+        setPassword('')
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Something went wrong')
     }
@@ -47,6 +57,11 @@ function Login({ setToken }) {
           {isLogin ? 'Welcome back' : 'Get started with CollabBoard'}
         </p>
 
+        {successMessage && (
+          <p className="text-[#00875A] text-sm mb-3 bg-[#E3FCEF] rounded px-3 py-2">
+            {successMessage}
+          </p>
+        )}
         {error && <p className="text-red-600 text-sm mb-3">{error}</p>}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
@@ -84,7 +99,11 @@ function Login({ setToken }) {
         <p className="text-[#6B778C] text-sm mt-4 text-center">
           {isLogin ? "Don't have an account? " : 'Already have an account? '}
           <button
-            onClick={() => setIsLogin(!isLogin)}
+            onClick={() => {
+              setIsLogin(!isLogin)
+              setSuccessMessage('')
+              setError('')
+            }}
             className="text-[#0052CC] font-medium hover:underline"
           >
             {isLogin ? 'Sign up' : 'Log in'}

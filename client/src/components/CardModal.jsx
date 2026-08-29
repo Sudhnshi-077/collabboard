@@ -14,7 +14,7 @@ function CardModal({ card, listId, token, onClose, onUpdate, onDelete }) {
   const saveField = async (updates) => {
     try {
       const res = await axios.put(
-        `http://localhost:5000/api/cards/${card._id}`,
+        `${import.meta.env.VITE_API_URL}/api/cards/${card._id}`,
         updates,
         authHeader
       )
